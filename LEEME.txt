@@ -1,0 +1,137 @@
+MONITOR DE SISTEMA FLOTANTE
+===========================
+
+Widget ligero que vive en el escritorio y muestra, en una sola fila:
+
+  CPU  |  MEMORIA  |  DISCO  |  ETHERNET  |  GPU
+
+Cada bloque muestra el porcentaje de uso, un gráfico con el historial del
+último minuto y un dato extra (frecuencia, GB usados, espacio del disco,
+velocidad de subida/enlace, modelo de GPU).
+
+El bloque CPU muestra también su temperatura (grados) junto a la etiqueta.
+En la GPU aparece igual si la tarjeta expone el sensor.
+
+En el bloque DISCO, haz clic en la línea del detalle (la flechita ▾) para
+elegir qué unidad o partición mostrar, o para ver el uso total del equipo.
+El menú muestra el porcentaje y el espacio de cada una.
+
+
+SENSORES EXTRA (GLOBO Y VENTANITA)
+----------------------------------
+Deja el mouse quieto sobre un bloque y aparece un globo con más datos.
+Funciona también con ventanitas abiertas: el globo se coloca debajo de ellas
+y solo se omite en el bloque que ya tiene su ventanita fija.
+
+Haz clic en un bloque y el globo se queda fijo como ventanita:
+  - Puedes abrir varias a la vez, una por bloque: se colocan solas sin
+    taparse (y cada una recuerda su sitio si la arrastras).
+  - Se puede arrastrar a donde quieras.
+  - La "✕" de la esquina cierra solo esa ventanita.
+  - Otro clic en el mismo bloque también la cierra.
+  - Se cierran todas al mover el widget o al abrir un menú.
+
+  CPU ....... temperatura, consumo (W), frecuencia, carga de cada núcleo,
+              tiempo encendido y cantidad de procesos.
+  MEMORIA ... RAM usada, disponible, total, memoria virtual y paginación.
+  DISCO ..... temperatura, actividad, lectura/escritura, cola de disco,
+              tiempo de respuesta y espacio libre.
+  ETHERNET .. subida, bajada, datos totales, IP local, puerta de enlace
+              y latencia (ping al router).
+  GPU ....... temperatura (si la hay), consumo, carga D3D, VRAM y velocidad
+              del ventilador (si el sensor existe). En gráficas integradas,
+              VRAM muestra la memoria compartida usada/total; en dedicadas
+              muestra la VRAM y, aparte, la memoria compartida. La fila del
+              ventilador solo aparece si el equipo expone ese sensor.
+
+Los datos de temperatura, potencia, VRAM y ventilador los publica
+LibreHardwareMonitor; si no está en marcha o el equipo no expone ese sensor,
+esos valores aparecen como "—". La actividad, cola y tiempo de respuesta del
+disco se leen de los contadores de Windows aunque LibreHardwareMonitor no esté.
+
+
+ALERTAS POR UMBRAL
+------------------
+Cuando el uso o la temperatura supera el umbral, el bloque cambia a color de
+alerta (rojo). Los umbrales se pueden cambiar en config.json -> "thresholds";
+si no están en el archivo se usan estos valores por defecto:
+
+  "thresholds": {
+    "cpu": 90,        "ram": 90,       "disk": 90,   "gpu": 90,
+    "temp_cpu": 80,   "temp_gpu": 80,  "temp_hdd": 75
+  }
+
+Los porcentajes son % de uso y las temperaturas en °C.
+
+
+CÓMO ABRIRLO
+------------
+Doble clic en:  "Iniciar monitor.vbs"
+
+No abre ventana de consola. Si ya hay una copia abierta, no se duplica.
+
+
+CONTROLES
+---------
+  Arrastrar con el botón izquierdo .... mover el widget.
+  Clic en un bloque ................... ventanita fija con sus sensores.
+  Pasar el mouse por un bloque ........ vista rápida de esos sensores.
+  Botón ▴ / ▾ (junto a la ✕) ......... vista normal / barra de 96 px.
+  Pasar el mouse por encima ........... muestra los botones de la esquina.
+  Clic derecho ........................ menú:
+        - Siempre visible (activar/desactivar que quede encima)
+        - Opacidad (100 / 90 / 80 / 70 %)
+        - Elegir disco (unidad o partición a mostrar)
+        - Vista de barra / Vista normal
+        - Restablecer posición
+        - Abrir carpeta
+        - Salir
+
+La posición, la opacidad, el modo "siempre visible", el disco y la vista se
+guardan solos en config.json y se recuperan al volver a abrirlo.
+
+
+ABRIRLO AUTOMÁTICAMENTE AL ENCENDER EL EQUIPO
+---------------------------------------------
+  "Agregar al inicio.bat"  -> crea el acceso directo en Inicio de Windows.
+  "Quitar del inicio.bat"  -> lo elimina.
+
+Ya está instalado: al iniciar sesión se abren el monitor y, tras unos
+segundos, LibreHardwareMonitor en la bandeja (para la temperatura).
+
+  Tarea de Windows:  "LibreHardwareMonitor" (ejecutar con privilegios
+  máximos). Si se elimina, el widget deja de mostrar la temperatura.
+
+
+REQUISITOS
+----------
+  - Windows 10 u 11.
+  - Python 3 (probado con 3.12) con el módulo "psutil".
+    Si faltara, abrir una consola y ejecutar:
+        pip install psutil
+
+  La GPU se lee con nvidia-smi si hay una tarjeta NVIDIA, o con los
+  contadores de rendimiento de Windows en cualquier otro caso.
+
+  La temperatura real de la CPU la publica LibreHardwareMonitor (incluido
+  en la carpeta "_sensor"). Se instala como tarea programada para arrancar
+  con Windows con permisos de administrador y quedar en la bandeja. Si no
+  está en marcha, el widget simplemente no muestra temperatura.
+
+
+ARCHIVOS
+--------
+  monitor.py             programa principal
+  Iniciar monitor.vbs    lanzador sin consola
+  _sensor\               LibreHardwareMonitor + su configuración (temperatura)
+  instalar_inicio.ps1    instala el arranque automático
+  quitar_inicio.ps1      lo desinstala
+  config.json            posición / opacidad / siempre visible / disco / vista (se genera)
+  error.log              solo aparece si hubo un error al iniciar
+
+
+SI ALGO FALLA
+-------------
+  Abrir una consola en esta carpeta y ejecutar:
+        python monitor.py
+  Así se ve el error en pantalla. También queda registrado en error.log.
